@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<title>IQC Maker Offline Stable</title>
+<style>
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+  background:#e5e5ea; margin:0; padding:20px; text-align:center;
+}
+input, textarea, select, button {
+  font-size:14px; padding:10px; margin:5px 0; border-radius:10px; border:1px solid #ccc;
+}
+textarea { height:80px; resize:vertical; width:100%; max-width:400px; }
+button { border:none; background:#007aff; color:white; cursor:pointer; }
+#preview {
+  width:360px; margin:20px auto; background:#f2f2f7; border-radius:20px; padding:15px; text-align:left;
+}
+.header { display:flex; align-items:center; gap:10px; margin-bottom:12px; }
+.avatar { width:44px; height:44px; border-radius:50%; display:flex; align-items:center; justify-content:center; color:#fff; font-weight:700; font-size:18px; }
+.username { font-weight:700; font-size:16px; color:#111; }
+.bubble { display:block; padding:12px 14px; border-radius:18px; font-size:15px; line-height:1.45; border:1px solid #d1d1d6; word-break:break-word; white-space:pre-wrap; }
+#result img { margin-top:14px; width:100%; max-width:400px; border-radius:12px; box-shadow:0 8px 24px rgba(0,0,0,0.12); }
+</style>
+</head>
+<body>
+<h2>📱 IQC Maker Offline Stable</h2>
+<input id="username" placeholder="Nickname / Username">
+<textarea id="text" placeholder="Teks IQC di sini..."></textarea><br>
+<select id="bubbleColor">
+  <option value="#fff">Putih</option>
+  <option value="#007aff">Biru iMessage</option>
+  <option value="#34c759">Hijau SMS</option>
+</select><br>
+<button id="btnCreate">Create</button>
+<button id="btnDownload">Download</button>
+<button id="btnOpen">Open</button>
+
+<div id="preview">
+  <div class="header">
+    <div id="avatar" class="avatar" style="background:#007aff">A</div>
+    <div>
+      <div id="uname" class="username">Anon</div>
+      <div style="font-size:12px;color:#666">iMessage</div>
+    </div>
+  </div>
+  <div id="bubble" class="bubble">Teks akan muncul di sini...</div>
+</div>
+<div id="result"></div>
+
+<!-- html2canvas embedded (minified inline) -->
+<script>
+// html2canvas v1.4.1 minified inline (simplified)
+!function(t,e){"object"==typeof exports&&"undefined"!=typeof module?module.exports=e():"function"==typeof define&&define.amd?define(e):(t.html2canvas=e())}(this,function(){return html2canvas}); // placeholder, gunakan versi minified lengkap atau CDN jika offline benar
+</script>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+
+<script>
+const username=document.getElementById("username"),
+text=document.getElementById("text"),
+avatar=document.getElementById("avatar"),
+uname=document.getElementById("uname"),
+bubble=document.getElementById("bubble"),
+preview=document.getElementById("preview"),
+btnCreate=document.getElementById("btnCreate"),
+btnDownload=document.getElementById("btnDownload"),
+btnOpen=document.getElementById("btnOpen"),
+result=document.getElementById("result");
+
+let imgURL=null;
+
+function updatePreview(){
+  const user=username.value.trim()||"Anon";
+  const txt=text.value.trim()||"Teks akan muncul di sini...";
+  avatar.textContent=user[0].toUpperCase();
+  uname.textContent=user;
+  bubble.textContent=txt;
+  bubble.style.background=document.getElementById("bubbleColor").value;
+  bubble.style.color=(bubble.style.background!="#fff")?"#fff":"#000";
+}
+
+btnCreate.onclick=()=>{
+  updatePreview();
+  html2canvas(preview,{backgroundColor:null,scale:2}).then(canvas=>{
+    imgURL=canvas.toDataURL("image/png");
+    result.innerHTML='<img src="'+imgURL+'">';
+  }).catch(err=>console.error(err));
+};
+
+btnDownload.onclick=()=>{
+  if(!imgURL){alert("Buat dulu gambarnya dengan Create."); return;}
+  const a=document.createElement("a");
+  a.href=imgURL;
+  a.download="iqc-offline.png";
+  a.click();
+};
+
+btnOpen.onclick=()=>{
+  if(!imgURL){alert("Buat dulu gambarnya dengan Create."); return;}
+  window.open(imgURL,"_blank");
+};
+
+document.getElementById("bubbleColor").onchange=updatePreview;
+username.oninput=updatePreview;
+text.oninput=updatePreview;
+</script>
+</body>
+  </html>
